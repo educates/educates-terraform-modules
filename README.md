@@ -9,7 +9,8 @@ These are not versioned.
 
 - [gke](./root-modules/educates-on-gke/)
 - [eks](./root-modules/educates-on-eks/)
-- [local-educates-on-gce](./root-modules/local-educates-on-gce/) - Educates running on a Kind cluster inside a GCE VM
+- [local-educates-on-gce](./root-modules/local-educates-on-gce/) - Educates 4 running on a Kind cluster inside a GCE VM
+- [local-educates-v3-on-gce](./root-modules/local-educates-v3-on-gce/) - Educates 3 running on a Kind cluster inside a GCE VM
 
 ## Configuration examples
 
@@ -92,15 +93,17 @@ Optional:
     The wildcard domain will be `<cluster_name>.<TLD>`.
 
 -   `acme_email` is the email address registered with Let's Encrypt, which
-    issues the wildcard certificate.
+    issues the wildcard certificate. Only `local-educates-on-gce` takes it.
 
--   `educates_version` defaults to `4.0.0-alpha.15`, the earliest version the
-    module supports.
+-   `educates_version` defaults to `4.0.0-alpha.15`, the earliest version
+    `local-educates-on-gce` supports. `local-educates-v3-on-gce` takes a 3.x
+    release from 3.3.3, and defaults to `3.8.0`.
 
 The VM is provisioned with a GCP service account that has `roles/dns.admin`.
-cert-manager inside the Kind cluster signs in to Cloud DNS as that service
-account through the GCE metadata server (Application Default Credentials), so
-no service account key is exported. Terraform manages the wildcard DNS record.
+cert-manager inside the Kind cluster, and external-dns with Educates 3, sign in
+to Cloud DNS as that service account through the GCE metadata server
+(Application Default Credentials), so no service account key is exported.
+Terraform manages the wildcard DNS record.
 
 ### Ingress requirements
 

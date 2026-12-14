@@ -58,8 +58,8 @@ resource "google_compute_firewall" "allow_ssh" {
   target_tags   = ["${var.cluster_name}-educates"]
 }
 
-# The router on the VM serves the Kind cluster's API server on port 6443,
-# which the kubeconfig the platform module fetches connects to.
+# The port the kubeconfig the platform module fetches connects to: the
+# Kind API server's with Educates 3, the router's 6443 with Educates 4.
 resource "google_compute_firewall" "allow_api_server" {
   name    = "${var.cluster_name}-allow-api-server"
   project = var.project_id
@@ -67,7 +67,7 @@ resource "google_compute_firewall" "allow_api_server" {
 
   allow {
     protocol = "tcp"
-    ports    = ["6443"]
+    ports    = [tostring(var.api_server_port)]
   }
 
   source_ranges = ["0.0.0.0/0"]

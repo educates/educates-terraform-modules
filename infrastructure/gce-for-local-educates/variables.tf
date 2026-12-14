@@ -68,3 +68,9 @@ variable "ssh_user" {
   type        = string
   default     = "educates"
 }
+
+variable "api_server_port" {
+  description = "Port the Kind cluster's API server is reached on from outside the VM, opened in the firewall. Educates 4's router always serves it on 6443"
+  type        = number
+  default     = 6443
+}

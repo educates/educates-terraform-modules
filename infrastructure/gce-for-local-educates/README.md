@@ -1,7 +1,9 @@
 # GCE Terraform module for Local Educates
 
 This module creates a Google Compute Engine (GCE) instance suitable to run a
-local Educates cluster, a Kind cluster created with the `educates` CLI.
+local Educates cluster, a Kind cluster created with the `educates` CLI. Both
+the Educates 4 platform module, `platform/educates-local`, and the Educates 3
+one, `platform/educates-local-v3`, run on it.
 
 Unlike the GKE module, which creates a managed Kubernetes cluster, this module
 creates a single VM with Docker installed, a static external IP address, a
@@ -13,8 +15,8 @@ No service account key is exported.
 ## What this module creates
 
 - A VPC with a single subnet, and firewall rules for HTTP, HTTPS, SSH and the
-  Kubernetes API server on port 6443, which the router of the Educates CLI
-  serves
+  Kubernetes API server, on `api_server_port`: the Kind API server's port with
+  Educates 3, and 6443, where the router serves it, with Educates 4
 - A static external IP address
 - A GCE instance with Docker, `kubectl` and `k9s` installed by its startup
   script
@@ -51,6 +53,7 @@ there.
 | `image_family` | `"ubuntu-2204-lts"` | OS image family |
 | `image_project` | `"ubuntu-os-cloud"` | OS image project |
 | `ssh_user` | `"educates"` | SSH username |
+| `api_server_port` | `6443` | Port the Kind API server is reached on, opened in the firewall. Educates 4's router always uses 6443 |
 
 ## How to run
 
@@ -119,6 +122,7 @@ terraform destroy -var-file main.tfvars
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | GCP project ID | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | GCP region where this instance will be created | `string` | n/a | yes |
 | <a name="input_ssh_user"></a> [ssh\_user](#input\_ssh\_user) | SSH username for the compute instance | `string` | `"educates"` | no |
+| <a name="input_api_server_port"></a> [api\_server\_port](#input\_api\_server\_port) | Port the Kind API server is reached on from outside the VM, opened in the firewall | `number` | `6443` | no |
 | <a name="input_TLD"></a> [TLD](#input\_TLD) | Top-level domain for DNS records (e.g. educates.example.com) | `string` | n/a | yes |
 | <a name="input_zone"></a> [zone](#input\_zone) | GCP zone for the compute instance. Defaults to first zone in the region | `string` | `""` | no |
 

@@ -5,7 +5,8 @@ CLI, version 4.0.0-alpha.15 or later. Unlike the `platform/educates` module,
 which deploys through kapp-controller and the kubectl provider against an
 existing Kubernetes API, this module connects to the VM over SSH and runs
 `educates local cluster create`, which creates a Kind cluster and deploys
-Educates on it.
+Educates on it. For Educates 3, use the
+[`platform/educates-local-v3`](../educates-local-v3/) module instead.
 
 ## What this module does
 

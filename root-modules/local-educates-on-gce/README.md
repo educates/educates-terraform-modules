@@ -4,7 +4,9 @@ Reference root module that deploys Educates on a Google Compute Engine VM
 running a Kind cluster. This is the GCE equivalent of the `educates-on-gke`
 and `educates-on-eks` root modules, but instead of using a managed Kubernetes
 service, it creates a single VM and uses the `educates` CLI, version
-4.0.0-alpha.15 or later, to create a local Kind cluster.
+4.0.0-alpha.15 or later, to create a local Kind cluster. To deploy Educates 3
+on the same VM, use the
+[`local-educates-v3-on-gce`](../local-educates-v3-on-gce/) root module.
 
 ## Architecture
 
