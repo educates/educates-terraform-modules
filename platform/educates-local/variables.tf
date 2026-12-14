@@ -1,16 +1,24 @@
 variable "educates_version" {
-  description = "Version of the educates CLI to install"
+  description = "Version of the educates CLI to install, 4.0.0-alpha.15 or later"
   type        = string
-  default     = "3.3.2"
+  default     = "4.0.0-alpha.15"
+
+  validation {
+    condition = (
+      can(regex("^([4-9]|[1-9][0-9]+)\\.", var.educates_version)) &&
+      !can(regex("^4\\.0\\.0-alpha\\.([0-9]|1[0-4])$", var.educates_version))
+    )
+    error_message = "educates_version must be 4.0.0-alpha.15 or later: this module writes the configuration kinds and router files of that CLI."
+  }
 }
 
 variable "cluster_name" {
-  description = "Name for the Kind cluster"
+  description = "Name of the deployment, used for the default kubeconfig file name"
   type        = string
 }
 
 variable "wildcard_domain" {
-  description = "Wildcard domain for educates ingress (e.g. cluster-name.example.com)"
+  description = "Ingress domain of Educates, whose wildcard DNS record points at the VM (e.g. cluster-name.example.com)"
   type        = string
 }
 
@@ -24,26 +32,62 @@ variable "ssh_connection" {
   sensitive = true
 }
 
+variable "router_address" {
+  description = "IP address of a network interface of the VM, on which the router publishes ports 80, 443 and 6443: the VM's internal IP address"
+  type        = string
+}
+
 variable "gcp_project" {
-  description = "GCP project ID"
+  description = "GCP project ID holding the Cloud DNS zone"
   type        = string
 }
 
-variable "dns_zone" {
-  description = "Cloud DNS zone domain"
+variable "dns_zone_name" {
+  description = "Name of the Cloud DNS managed zone holding the ingress domain. Empty lets cert-manager find the zone itself"
+  type        = string
+  default     = ""
+}
+
+variable "service_account_email" {
+  description = "Email of the VM's service account, which cert-manager signs in to Cloud DNS as through the GCE metadata server"
   type        = string
 }
 
-variable "api_server_address" {
-  description = "Address on which the Kind API server should listen (use 0.0.0.0 for external access)"
+variable "acme_email" {
+  description = "Email address registered with the ACME server that issues the wildcard certificate"
   type        = string
-  default     = "0.0.0.0"
 }
 
-variable "api_server_port" {
-  description = "Fixed port for the Kind API server (must match the GCE firewall rule)"
-  type        = number
-  default     = 6443
+variable "acme_server" {
+  description = "ACME directory URL. Empty means Let's Encrypt production; use https://acme-staging-v02.api.letsencrypt.org/directory for repeated test runs"
+  type        = string
+  default     = ""
+}
+
+variable "kubernetes_version" {
+  description = "Kubernetes version of the Kind cluster, as 'educates local cluster create --kubernetes-version' takes it. Empty means the CLI's default"
+  type        = string
+  default     = ""
+}
+
+variable "registry_mirrors" {
+  description = "Pull-through registry mirrors every local cluster on the VM pulls through"
+  type = list(object({
+    mirror = string
+    url    = optional(string)
+  }))
+  default = [
+    { mirror = "ghcr.io" },
+    { mirror = "docker.io", url = "registry-1.docker.io" },
+    { mirror = "reg.kyverno.io" },
+    { mirror = "registry.k8s.io" },
+  ]
+}
+
+variable "deploy_timeout" {
+  description = "How long the deploy waits for each platform resource to be ready, issuing the wildcard certificate included"
+  type        = string
+  default     = "15m"
 }
 
 variable "create_kubeconfig" {
@@ -53,7 +97,7 @@ variable "create_kubeconfig" {
 }
 
 variable "kubeconfig_file" {
-  description = "Local path to write the kubeconfig. Defaults to <cluster_name>-kubeconfig in the current directory"
+  description = "Local path to write the kubeconfig. Defaults to <cluster_name>-kubeconfig in the root module's directory"
   type        = string
   default     = ""
 }

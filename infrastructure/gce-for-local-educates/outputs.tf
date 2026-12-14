@@ -3,6 +3,7 @@ output "gce" {
     cluster_name          = var.cluster_name
     instance_name         = google_compute_instance.this.name
     external_ip           = google_compute_address.this.address
+    internal_ip           = google_compute_instance.this.network_interface[0].network_ip
     zone                  = local.zone
     service_account_email = google_service_account.vm.email
   }

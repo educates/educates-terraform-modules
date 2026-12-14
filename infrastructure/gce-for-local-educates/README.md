@@ -1,22 +1,34 @@
 # GCE Terraform module for Local Educates
 
-This module will create a Google Compute Engine (GCE) instance suitable to run a local Educates cluster (Kind-based) via the `educates` CLI.
+This module creates a Google Compute Engine (GCE) instance suitable to run a
+local Educates cluster, a Kind cluster created with the `educates` CLI.
 
-Unlike the GKE module which creates a managed Kubernetes cluster, this module creates a single VM with Docker pre-installed, a static external IP, DNS wildcard records, and GCP service accounts with exported JSON keys for cert-manager and external-dns (since Kind clusters don't support GKE Workload Identity).
+Unlike the GKE module, which creates a managed Kubernetes cluster, this module
+creates a single VM with Docker installed, a static external IP address, a
+wildcard DNS record and a service account for the VM. Kind clusters don't
+support GKE Workload Identity, so cert-manager inside the Kind cluster signs
+in to Cloud DNS as the VM's service account, through the GCE metadata server.
+No service account key is exported.
 
 ## What this module creates
 
-- A VPC with a single subnet and firewall rules (HTTP, HTTPS, SSH)
+- A VPC with a single subnet, and firewall rules for HTTP, HTTPS, SSH and the
+  Kubernetes API server on port 6443, which the router of the Educates CLI
+  serves
 - A static external IP address
-- A GCE instance with Docker pre-installed via startup script
+- A GCE instance with Docker, `kubectl` and `k9s` installed by its startup
+  script
 - A wildcard DNS A record (`*.{cluster_name}.{TLD}`) pointing to the static IP
-- GCP service accounts for cert-manager and external-dns with `roles/dns.admin`
-- Service account key exports (JSON) for use inside the Kind cluster
+  address
+- A service account for the VM with `roles/dns.admin` on the project
 - An auto-generated SSH keypair for VM access
+- The Ghostty terminfo on the VM, so that SSH sessions from a Ghostty terminal
+  know its terminal type
 
 ## Configuration
 
-Create a file named `main.tfvars` and place all the required configuration there.
+Create a file named `main.tfvars` and place all the required configuration
+there.
 
 ### Required variables
 
@@ -32,7 +44,7 @@ Create a file named `main.tfvars` and place all the required configuration there
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `zone` | `"{region}-a"` | GCP zone for the instance |
+| `zone` | first zone of the region | GCP zone for the instance |
 | `machine_type` | `"e2-standard-4"` | GCE machine type |
 | `disk_size_gb` | `100` | Boot disk size in GB |
 | `disk_type` | `"pd-balanced"` | Boot disk type |
@@ -60,29 +72,24 @@ terraform destroy -var-file main.tfvars
 |--------|-----------|-----------|
 | Kubernetes | Managed GKE cluster | Kind cluster on VM (created separately) |
 | Networking | VPC with pod/service CIDRs | Simple VPC, single subnet |
-| cert-manager/external-dns auth | Workload Identity bindings | Service account key JSON export |
+| cert-manager auth | Workload Identity bindings | The VM's service account, through the metadata server |
 | DNS | Managed by external-dns | Wildcard A record created by Terraform |
-| Output | Kubernetes API connection info | SSH connection info + SA keys |
+| Output | Kubernetes API connection info | VM addresses, service account and SSH connection info |
 
 ## Requirements
 
 | Name | Version |
 |------|---------|
 | <a name="requirement_google"></a> [google](#requirement\_google) | 6.47.0 |
+| <a name="requirement_null"></a> [null](#requirement\_null) | ~> 3.2 |
 | <a name="requirement_tls"></a> [tls](#requirement\_tls) | 4.1.0 |
-
-## Providers
-
-| Name | Version |
-|------|---------|
-| <a name="provider_google"></a> [google](#provider\_google) | 6.47.0 |
-| <a name="provider_tls"></a> [tls](#provider\_tls) | 4.1.0 |
 
 ## Resources
 
 | Name | Type |
 |------|------|
 | [google_compute_address.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_address) | resource |
+| [google_compute_firewall.allow_api_server](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_firewall) | resource |
 | [google_compute_firewall.allow_http](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_firewall) | resource |
 | [google_compute_firewall.allow_https](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_firewall) | resource |
 | [google_compute_firewall.allow_ssh](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_firewall) | resource |
@@ -90,13 +97,12 @@ terraform destroy -var-file main.tfvars
 | [google_compute_network.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_network) | resource |
 | [google_compute_subnetwork.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_subnetwork) | resource |
 | [google_dns_record_set.wildcard](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/dns_record_set) | resource |
-| [google_project_iam_binding.cert-manager-and-external-dns-as-dns-admin](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/project_iam_binding) | resource |
-| [google_service_account.cert-manager-gsa](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/service_account) | resource |
-| [google_service_account.external-dns-gsa](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/service_account) | resource |
-| [google_service_account_key.cert-manager](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/service_account_key) | resource |
-| [google_service_account_key.external-dns](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/service_account_key) | resource |
+| [google_project_iam_member.vm_dns_admin](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/project_iam_member) | resource |
+| [google_service_account.vm](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/service_account) | resource |
+| [null_resource.ghostty_terminfo](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
 | [tls_private_key.ssh](https://registry.terraform.io/providers/hashicorp/tls/4.1.0/docs/resources/private_key) | resource |
 | [google_compute_image.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/data-sources/compute_image) | data source |
+| [google_compute_zones.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/data-sources/compute_zones) | data source |
 | [google_dns_managed_zone.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/data-sources/dns_managed_zone) | data source |
 
 ## Inputs
@@ -120,5 +126,5 @@ terraform destroy -var-file main.tfvars
 
 | Name | Description |
 |------|-------------|
-| <a name="output_gce"></a> [gce](#output\_gce) | GCE instance details including SA keys (sensitive) |
+| <a name="output_gce"></a> [gce](#output\_gce) | Instance name, zone, external and internal IP addresses and the VM's service account email |
 | <a name="output_ssh_connection"></a> [ssh\_connection](#output\_ssh\_connection) | SSH connection details for the VM (sensitive) |

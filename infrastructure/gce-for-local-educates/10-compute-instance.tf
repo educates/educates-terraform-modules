@@ -59,10 +59,13 @@ resource "google_compute_instance" "this" {
     systemctl enable docker && systemctl start docker
     usermod -aG docker ${var.ssh_user}
 
-    # Increase inotify limits to prevent "too many open files" errors when tailing logs
-    echo "fs.inotify.max_user_watches=524288" >> /etc/sysctl.conf
-    echo "fs.inotify.max_user_instances=512" >> /etc/sysctl.conf
-    sysctl -p
+    # Increase inotify limits to prevent "too many open files" errors when tailing logs.
+    # The startup script runs at every boot, so the file is written, not appended to.
+    cat > /etc/sysctl.d/90-educates-inotify.conf << 'SYSCTL'
+fs.inotify.max_user_watches=524288
+fs.inotify.max_user_instances=512
+SYSCTL
+    sysctl --system
 
     # Install kubectl
     curl -fsSL https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl -o /usr/local/bin/kubectl

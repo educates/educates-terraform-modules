@@ -1,68 +1,68 @@
-clusterInfrastructure:
-  provider: custom
-localKindCluster:
-  apiServer:
-    address: ${api_server_address}
-    port: ${api_server_port}
-  registryMirrors:
-  - mirror: ghcr.io
-  - mirror: docker.io
-    url: registry-1.docker.io
-  - mirror: reg.kyverno.io
-  - mirror: registry.k8s.io
-clusterPackages:
-  contour:
+# yaml-language-server: $schema=https://schemas.educates.dev/cli/v1alpha1/EducatesConfig.json
+#
+# Configuration of the default local cluster, a Kind cluster on a GCE VM.
+# EducatesLocalConfig can't declare ACME or Cloud DNS, so this is the
+# EducatesConfig escape hatch, whose target block makes
+# 'educates local cluster create' create the Kind cluster.
+apiVersion: cli.educates.dev/v1alpha1
+kind: EducatesConfig
+target:
+  provider: kind
+educatesClusterConfig:
+  mode: Managed
+  ingress:
+    domain: ${wildcard_domain}
+    ingressClassName: contour
+    controller:
+      provider: BundledContour
+      bundledContour:
+        # Kind has no load balancer. With ClusterIP, Envoy binds ports 80
+        # and 443 on the node, where the router sends what it receives.
+        envoyServiceType: ClusterIP
+    certificates:
+      provider: BundledCertManager
+      bundledCertManager:
+        issuerType: ACME
+        acme:
+          email: ${acme_email}
+%{ if acme_server != "" ~}
+          server: ${acme_server}
+%{ endif ~}
+          solvers:
+            dns01:
+              provider: CloudDNS
+              cloudDNS:
+                project: ${gcp_project}
+%{ if dns_zone_name != "" ~}
+                zone: ${dns_zone_name}
+%{ endif ~}
+                # Kind has no Workload Identity: the operator only writes
+                # this email as an annotation on cert-manager's service
+                # account, which nothing reads here. cert-manager signs in
+                # as the VM's service account through the GCE metadata
+                # server, so this is the VM's service account.
+                workloadIdentityServiceAccount: ${service_account_email}
+  dns:
+    # Terraform manages the wildcard DNS record of the ingress domain.
+    provider: Manual
+  policyEnforcement:
+    clusterPolicy:
+      engine: Kyverno
+    workshopPolicy:
+      engine: Kyverno
+    kyverno:
+      provider: Bundled
+secretsManager: {}
+lookupService:
+  ingress:
+    prefix: lookup
+sessionManager:
+  storage:
+    storageGroup: 1
+  network:
+    # The GCE metadata server hands out tokens for the VM's service
+    # account, which can change the project's DNS records.
+    blockedCidrs:
+    - 169.254.169.254/32
+  imagePrePuller:
     enabled: true
-    settings:
-      infraProvider: kind
-      externaldns:
-        domains:
-          - ${wildcard_domain}
-      configFileContents:
-        defaultHttpVersions:
-          - "HTTP/2"
-          - "HTTP/1.1"
-      contour:
-        replicas: 1
-      service:
-        type: ClusterIP
-        useHostPorts: true
-  cert-manager:
-    enabled: true
-    settings: {}
-  external-dns:
-    enabled: true
-    settings:
-      infraProvider: custom
-      deployment:
-        args:
-          - --source=ingress
-          - --provider=google
-          - --google-project=${gcp_project}
-          - --domain-filter=${dns_zone}
-          - --policy=upsert-only
-          - --txt-owner-id=educates
-  certs:
-    enabled: true
-    settings:
-      domains: 
-        - ${wildcard_domain}
-      certProvider: acme-gcp
-      acme:
-        gcp:
-          project: ${gcp_project}
-  kyverno:
-    enabled: true
-    settings: {}
-  educates:
-    enabled: true
-    settings:
-      clusterSecurity:
-        policyEngine: kyverno
-      clusterIngress:
-        domain: ${wildcard_domain}
-        tlsCertificateRef:
-          namespace: projectcontour
-          name: educateswildcard
-      lookupService:
-        enabled: true

@@ -91,10 +91,16 @@ Optional:
 -   `TLD` is the top-level domain for DNS records (e.g. `google.educates.dev`).
     The wildcard domain will be `<cluster_name>.<TLD>`.
 
-The VM is provisioned with a GCP service account that has `roles/dns.admin`,
-allowing cert-manager and external-dns inside the Kind cluster to authenticate
-via the GCE metadata server (Application Default Credentials) — no exported
-service account keys are needed.
+-   `acme_email` is the email address registered with Let's Encrypt, which
+    issues the wildcard certificate.
+
+-   `educates_version` defaults to `4.0.0-alpha.15`, the earliest version the
+    module supports.
+
+The VM is provisioned with a GCP service account that has `roles/dns.admin`.
+cert-manager inside the Kind cluster signs in to Cloud DNS as that service
+account through the GCE metadata server (Application Default Credentials), so
+no service account key is exported. Terraform manages the wildcard DNS record.
 
 ### Ingress requirements
 

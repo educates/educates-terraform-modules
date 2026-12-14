@@ -5,4 +5,6 @@ output "educates" {
     wildcard_domain  = var.wildcard_domain
     kubeconfig_file  = var.create_kubeconfig ? local.kubeconfig_file : null
   }
+
+  depends_on = [null_resource.install_educates]
 }

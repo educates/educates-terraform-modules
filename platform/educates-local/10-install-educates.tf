@@ -1,10 +1,29 @@
 locals {
+  # The user name is no secret, and a sensitive value in a provisioner's
+  # arguments would hide its output, the install log included.
+  staging_dir = "/home/${nonsensitive(var.ssh_connection.user)}/educates"
+
   educates_config_yaml = templatefile("${path.module}/templates/educates-config.yaml.tpl", {
-    wildcard_domain    = var.wildcard_domain
-    gcp_project        = var.gcp_project
-    dns_zone           = var.dns_zone
-    api_server_address = var.api_server_address
-    api_server_port    = var.api_server_port
+    wildcard_domain       = var.wildcard_domain
+    gcp_project           = var.gcp_project
+    dns_zone_name         = var.dns_zone_name
+    service_account_email = var.service_account_email
+    acme_email            = var.acme_email
+    acme_server           = var.acme_server
+  })
+
+  router_yaml = templatefile("${path.module}/templates/router.yaml.tpl", {
+    router_address = var.router_address
+  })
+
+  mirrors_yaml = templatefile("${path.module}/templates/mirrors.yaml.tpl", {
+    registry_mirrors = var.registry_mirrors
+  })
+
+  install_script = templatefile("${path.module}/templates/install-educates.sh.tpl", {
+    educates_version   = var.educates_version
+    kubernetes_version = var.kubernetes_version
+    deploy_timeout     = var.deploy_timeout
   })
 
   kubeconfig_file = var.kubeconfig_file != "" ? var.kubeconfig_file : "${path.root}/${var.cluster_name}-kubeconfig"
@@ -29,11 +48,18 @@ resource "null_resource" "wait_for_startup" {
   }
 }
 
-# Step 2: Install educates CLI and create the Kind cluster
+# Step 2: Install the educates CLI, create the Kind cluster and deploy
+# Educates. A change to any uploaded file deletes the cluster and creates
+# it again.
 resource "null_resource" "install_educates" {
   triggers = {
     educates_version = var.educates_version
-    config_hash      = sha256(local.educates_config_yaml)
+    files_hash = sha256(join("\n", [
+      local.educates_config_yaml,
+      local.router_yaml,
+      local.mirrors_yaml,
+      local.install_script,
+    ]))
   }
 
   connection {
@@ -44,70 +70,67 @@ resource "null_resource" "install_educates" {
     timeout     = "10m"
   }
 
+  provisioner "remote-exec" {
+    inline = ["mkdir -p ${local.staging_dir}"]
+  }
+
   provisioner "file" {
     content     = local.educates_config_yaml
-    destination = "/home/${var.ssh_connection.user}/educates-config.yaml"
+    destination = "${local.staging_dir}/config.yaml"
+  }
+
+  provisioner "file" {
+    content     = local.router_yaml
+    destination = "${local.staging_dir}/router.yaml"
+  }
+
+  provisioner "file" {
+    content     = local.mirrors_yaml
+    destination = "${local.staging_dir}/mirrors.yaml"
+  }
+
+  provisioner "file" {
+    content     = local.install_script
+    destination = "${local.staging_dir}/install-educates.sh"
   }
 
   provisioner "remote-exec" {
-    inline = [
-      "curl -sL -o /tmp/educates https://github.com/educates/educates-training-platform/releases/download/${var.educates_version}/educates-linux-amd64",
-      "chmod +x /tmp/educates",
-      "sudo mv /tmp/educates /usr/local/bin/educates",
-      "educates completion bash > /etc/bash_completion.d/educates",
-      "educates delete-cluster",
-      "educates create-cluster --verbose --config /home/${var.ssh_connection.user}/educates-config.yaml 2>&1 | tee /home/${var.ssh_connection.user}/educates-install.log",
-    ]
+    inline = ["bash ${local.staging_dir}/install-educates.sh"]
   }
 
   depends_on = [null_resource.wait_for_startup]
 }
 
-# Step 3: Make GCE metadata server reachable from Kind pods so that
-# cert-manager and external-dns can authenticate via ADC (Application Default Credentials)
-resource "null_resource" "enable_metadata_server" {
-  connection {
-    type        = "ssh"
-    host        = var.ssh_connection.host
-    user        = var.ssh_connection.user
-    private_key = var.ssh_connection.private_key
-    timeout     = "5m"
-  }
-
-  provisioner "remote-exec" {
-    inline = [
-      "# Find Kind's Docker network bridge and bind the metadata server IP to it",
-      "BRIDGE=$(docker network inspect kind -f '{{(index .Options \"com.docker.network.bridge.name\")}}')",
-      "sudo ip addr add 169.254.169.254/32 dev \"$BRIDGE\" || true",
-      "echo 'GCE metadata server is now reachable from Kind pods'",
-    ]
-  }
-
-  depends_on = [null_resource.install_educates]
-}
-
-# Step 4: Fetch the Kind kubeconfig and save it locally with the external IP
+# Step 3: Fetch the Kind kubeconfig and save it locally. It reaches the
+# API server through the router, on port 6443 of the VM's external IP,
+# and names the control plane container as the TLS server name, which
+# the API server's certificate covers and the router routes by.
 resource "null_resource" "fetch_kubeconfig" {
   count = var.create_kubeconfig ? 1 : 0
 
   triggers = {
-    educates_version = var.educates_version
-    kubeconfig_file  = local.kubeconfig_file
+    install_id      = null_resource.install_educates.id
+    host            = var.ssh_connection.host
+    kubeconfig_file = local.kubeconfig_file
   }
 
   provisioner "local-exec" {
     command = <<-EOT
+      set -eu
       TMPKEY=$(mktemp)
+      trap 'rm -f "$TMPKEY"' EXIT
       chmod 600 "$TMPKEY"
       printf '%s' "$PRIVATE_KEY" > "$TMPKEY"
       ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$TMPKEY" \
         '${var.ssh_connection.user}@${var.ssh_connection.host}' \
-        'kubectl config view --raw' | \
-        sed \
-          -e 's|https://127\.0\.0\.1:|https://${var.ssh_connection.host}:|g' \
-          -e 's|certificate-authority-data:.*|insecure-skip-tls-verify: true|' \
+        'f=$(mktemp) &&
+         kubectl config view --raw --minify --flatten --context kind-educates > "$f" &&
+         kubectl --kubeconfig "$f" config set-cluster kind-educates \
+           --server=https://${var.ssh_connection.host}:6443 \
+           --tls-server-name=educates-control-plane > /dev/null &&
+         cat "$f"; rc=$?; rm -f "$f"; exit $rc' \
         > '${local.kubeconfig_file}'
-      rm -f "$TMPKEY"
+      chmod 600 '${local.kubeconfig_file}'
     EOT
     environment = {
       PRIVATE_KEY = var.ssh_connection.private_key
@@ -118,6 +141,4 @@ resource "null_resource" "fetch_kubeconfig" {
     when    = destroy
     command = "rm -f '${self.triggers.kubeconfig_file}'"
   }
-
-  depends_on = [null_resource.install_educates]
 }
