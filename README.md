@@ -9,6 +9,8 @@ These are not versioned.
 
 - [gke](./root-modules/educates-on-gke/)
 - [eks](./root-modules/educates-on-eks/)
+- [local-educates-on-gce](./root-modules/local-educates-on-gce/) - Educates 4 running on a Kind cluster inside a GCE VM
+- [local-educates-v3-on-gce](./root-modules/local-educates-v3-on-gce/) - Educates 3 running on a Kind cluster inside a GCE VM
 
 ## Configuration examples
 
@@ -71,6 +73,37 @@ Optional:
     This is normally set in the environment with the `GCLOUD_REGION` variable.
 
 -   `gcp_project_id` is the GCP project under which the cluster will be provisioned and managed.
+
+### GCE (Local Educates on Kind)
+
+-   `project_id` is the GCP project under which the VM will be provisioned.
+
+-   `region` is the GCP region for the compute instance.
+
+-   `zone` (optional) is the specific GCP zone. Defaults to the first available zone in the region.
+    If a zone has capacity issues, set this explicitly (e.g. `europe-west4-a`).
+
+-   `cluster_name` is used for naming the VM, network, DNS records, and the Kind cluster.
+
+-   `machine_type` defaults to `e2-standard-4`.
+
+-   `dns_zone_name` is the name of an existing Cloud DNS managed zone.
+
+-   `TLD` is the top-level domain for DNS records (e.g. `google.educates.dev`).
+    The wildcard domain will be `<cluster_name>.<TLD>`.
+
+-   `acme_email` is the email address registered with Let's Encrypt, which
+    issues the wildcard certificate. Only `local-educates-on-gce` takes it.
+
+-   `educates_version` defaults to `4.0.0-alpha.15`, the earliest version
+    `local-educates-on-gce` supports. `local-educates-v3-on-gce` takes a 3.x
+    release from 3.3.3, and defaults to `3.8.0`.
+
+The VM is provisioned with a GCP service account that has `roles/dns.admin`.
+cert-manager inside the Kind cluster, and external-dns with Educates 3, sign in
+to Cloud DNS as that service account through the GCE metadata server
+(Application Default Credentials), so no service account key is exported.
+Terraform manages the wildcard DNS record.
 
 ### Ingress requirements
 

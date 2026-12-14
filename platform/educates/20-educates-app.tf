@@ -95,9 +95,11 @@ locals {
       provider = "eks"
       aws = {
         region = "${var.aws_config.region}"
+        # An empty role ARN falls back to the role eks-for-educates creates
+        # for the cluster, named after it in the account.
         irsaRoles = {
-          external-dns = "arn:aws:iam::${var.aws_config.account_id}:role/svc.bot.route53.external-dns-${var.aws_config.cluster_name}"
-          cert-manager = "arn:aws:iam::${var.aws_config.account_id}:role/svc.bot.route53.cert-manager-${var.aws_config.cluster_name}"
+          external-dns = coalesce(var.aws_config.externaldns_irsa_role_arn, "arn:aws:iam::${var.aws_config.account_id}:role/svc.bot.route53.external-dns-${var.aws_config.cluster_name}")
+          cert-manager = coalesce(var.aws_config.certmanager_irsa_role_arn, "arn:aws:iam::${var.aws_config.account_id}:role/svc.bot.route53.cert-manager-${var.aws_config.cluster_name}")
         }
         route53 = {
           hostedZone = "${var.aws_config.dns_zone}"
