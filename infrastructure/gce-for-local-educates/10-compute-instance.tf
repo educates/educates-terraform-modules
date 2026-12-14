@@ -59,9 +59,18 @@ resource "google_compute_instance" "this" {
     systemctl enable docker && systemctl start docker
     usermod -aG docker ${var.ssh_user}
 
+    # Increase inotify limits to prevent "too many open files" errors when tailing logs
+    echo "fs.inotify.max_user_watches=524288" >> /etc/sysctl.conf
+    echo "fs.inotify.max_user_instances=512" >> /etc/sysctl.conf
+    sysctl -p
+
     # Install kubectl
     curl -fsSL https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl -o /usr/local/bin/kubectl
     chmod +x /usr/local/bin/kubectl
+    # Add k alias
+    cat > /home/${var.ssh_user}/.bash_aliases << 'ALIASES'
+alias k=kubectl
+ALIASES
 
     # Install k9s
     K9S_VERSION=$(curl -fsSL https://api.github.com/repos/derailed/k9s/releases/latest | jq -r '.tag_name')
@@ -69,10 +78,10 @@ resource "google_compute_instance" "this" {
 
     # Auto-switch to educates user on login (for GCP web terminal and other users)
     cat > /etc/profile.d/switch-to-educates.sh << 'PROFILE'
-    if [ "$(whoami)" != "${var.ssh_user}" ]; then
-      exec sudo -i -u ${var.ssh_user}
-    fi
-    PROFILE
+if [ "$(whoami)" != "${var.ssh_user}" ]; then
+  exec sudo -i -u ${var.ssh_user}
+fi
+PROFILE
 
     touch /tmp/startup-complete
   EOF

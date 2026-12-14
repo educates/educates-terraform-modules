@@ -9,6 +9,11 @@ terraform {
       source  = "hashicorp/tls"
       version = "4.1.0"
     }
+
+    null = {
+      source  = "hashicorp/null"
+      version = "~> 3.2"
+    }
   }
 
   required_version = ">= 1.5.0"

@@ -33,3 +33,27 @@ variable "dns_zone" {
   description = "Cloud DNS zone domain"
   type        = string
 }
+
+variable "api_server_address" {
+  description = "Address on which the Kind API server should listen (use 0.0.0.0 for external access)"
+  type        = string
+  default     = "0.0.0.0"
+}
+
+variable "api_server_port" {
+  description = "Fixed port for the Kind API server (must match the GCE firewall rule)"
+  type        = number
+  default     = 6443
+}
+
+variable "create_kubeconfig" {
+  description = "Whether to fetch and save a kubeconfig for the cluster locally"
+  type        = bool
+  default     = true
+}
+
+variable "kubeconfig_file" {
+  description = "Local path to write the kubeconfig. Defaults to <cluster_name>-kubeconfig in the current directory"
+  type        = string
+  default     = ""
+}

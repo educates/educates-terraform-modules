@@ -1,9 +1,13 @@
 locals {
   educates_config_yaml = templatefile("${path.module}/templates/educates-config.yaml.tpl", {
-    wildcard_domain = var.wildcard_domain
-    gcp_project     = var.gcp_project
-    dns_zone        = var.dns_zone
+    wildcard_domain    = var.wildcard_domain
+    gcp_project        = var.gcp_project
+    dns_zone           = var.dns_zone
+    api_server_address = var.api_server_address
+    api_server_port    = var.api_server_port
   })
+
+  kubeconfig_file = var.kubeconfig_file != "" ? var.kubeconfig_file : "${path.root}/${var.cluster_name}-kubeconfig"
 }
 
 # Step 1: Wait for the VM startup script to complete (Docker installed)
@@ -77,6 +81,42 @@ resource "null_resource" "enable_metadata_server" {
       "sudo ip addr add 169.254.169.254/32 dev \"$BRIDGE\" || true",
       "echo 'GCE metadata server is now reachable from Kind pods'",
     ]
+  }
+
+  depends_on = [null_resource.install_educates]
+}
+
+# Step 4: Fetch the Kind kubeconfig and save it locally with the external IP
+resource "null_resource" "fetch_kubeconfig" {
+  count = var.create_kubeconfig ? 1 : 0
+
+  triggers = {
+    educates_version = var.educates_version
+    kubeconfig_file  = local.kubeconfig_file
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      TMPKEY=$(mktemp)
+      chmod 600 "$TMPKEY"
+      printf '%s' "$PRIVATE_KEY" > "$TMPKEY"
+      ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$TMPKEY" \
+        '${var.ssh_connection.user}@${var.ssh_connection.host}' \
+        'kubectl config view --raw' | \
+        sed \
+          -e 's|https://127\.0\.0\.1:|https://${var.ssh_connection.host}:|g' \
+          -e 's|certificate-authority-data:.*|insecure-skip-tls-verify: true|' \
+        > '${local.kubeconfig_file}'
+      rm -f "$TMPKEY"
+    EOT
+    environment = {
+      PRIVATE_KEY = var.ssh_connection.private_key
+    }
+  }
+
+  provisioner "local-exec" {
+    when    = destroy
+    command = "rm -f '${self.triggers.kubeconfig_file}'"
   }
 
   depends_on = [null_resource.install_educates]

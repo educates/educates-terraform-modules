@@ -1,5 +1,15 @@
 clusterInfrastructure:
   provider: custom
+localKindCluster:
+  apiServer:
+    address: ${api_server_address}
+    port: ${api_server_port}
+  registryMirrors:
+  - mirror: ghcr.io
+  - mirror: docker.io
+    url: registry-1.docker.io
+  - mirror: reg.kyverno.io
+  - mirror: registry.k8s.io
 clusterPackages:
   contour:
     enabled: true
@@ -10,6 +20,7 @@ clusterPackages:
           - ${wildcard_domain}
       configFileContents:
         defaultHttpVersions:
+          - "HTTP/2"
           - "HTTP/1.1"
       contour:
         replicas: 1
@@ -52,6 +63,6 @@ clusterPackages:
         domain: ${wildcard_domain}
         tlsCertificateRef:
           namespace: projectcontour
-          name: educateswildcard        
+          name: educateswildcard
       lookupService:
         enabled: true

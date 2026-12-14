@@ -57,3 +57,17 @@ resource "google_compute_firewall" "allow_ssh" {
   source_ranges = ["0.0.0.0/0"]
   target_tags   = ["${var.cluster_name}-educates"]
 }
+
+resource "google_compute_firewall" "allow_api_server" {
+  name    = "${var.cluster_name}-allow-api-server"
+  project = var.project_id
+  network = google_compute_network.this.name
+
+  allow {
+    protocol = "tcp"
+    ports    = [tostring(var.api_server_port)]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+  target_tags   = ["${var.cluster_name}-educates"]
+}

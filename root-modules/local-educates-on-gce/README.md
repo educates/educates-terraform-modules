@@ -37,6 +37,12 @@ Reference root module that deploys Educates on a Google Compute Engine VM runnin
 - An existing Cloud DNS managed zone for your domain
 - Terraform >= 1.5.0
 
+## Login to gcloud with gcloud CLI
+
+```
+gcloud auth application-default login
+```
+
 ## Configuration
 
 Create a file named `main.tfvars`:

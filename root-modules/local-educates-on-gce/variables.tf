@@ -59,3 +59,21 @@ variable "TLD" {
   description = "Top Level Domain to use for services deployed in the cluster (cluster_name will be prepended for final wildcard_domain)"
   type        = string
 }
+
+variable "api_server_port" {
+  description = "Fixed port for the Kind API server exposed externally (opened in the GCE firewall)"
+  type        = number
+  default     = 6443
+}
+
+variable "create_kubeconfig" {
+  description = "Whether to fetch and save a kubeconfig for the cluster locally"
+  type        = bool
+  default     = true
+}
+
+variable "kubeconfig_file" {
+  description = "Local path to write the kubeconfig. Defaults to <cluster_name>-kubeconfig"
+  type        = string
+  default     = ""
+}

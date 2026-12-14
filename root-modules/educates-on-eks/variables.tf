@@ -53,11 +53,11 @@ variable "ami_type" {
 variable "kubernetes_version" {
   description = "Version of kubernetes cluster to create"
   type        = string
-  default     = "1.32"
+  default     = "1.34"
 
   validation {
-    condition     = contains(["1.30", "1.31", "1.32"], var.kubernetes_version)
-    error_message = "kubernetes_version must be between 1.30 and 1.32"
+    condition     = contains(["1.32", "1.33", "1.34"], var.kubernetes_version)
+    error_message = "kubernetes_version must be between 1.32 and 1.34"
   }
 }
 

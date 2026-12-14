@@ -68,3 +68,9 @@ variable "ssh_user" {
   type        = string
   default     = "educates"
 }
+
+variable "api_server_port" {
+  description = "Port on which the Kind API server will listen (must be opened in the GCE firewall for external kubeconfig access)"
+  type        = number
+  default     = 6443
+}
