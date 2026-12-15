@@ -48,5 +48,14 @@ kubectl --context "$kube_context" run metadata-check --rm -i --restart=Never \
   http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/email
 echo
 
+%{ if acme_eab_enabled ~}
+# The operator reads the HMAC key from its own namespace, which the deploy
+# would otherwise create.
+echo "==> Creating the Secret holding the ACME external account binding key"
+kubectl --context "$kube_context" create namespace educates-installer
+kubectl --context "$kube_context" --namespace educates-installer \
+  create secret generic acme-eab --from-file=secret="$staging_dir/acme-eab-hmac-key"
+
+%{ endif ~}
 echo "==> Deploying Educates"
 educates admin platform deploy --local-config --context "$kube_context" --timeout ${deploy_timeout}

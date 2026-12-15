@@ -39,9 +39,9 @@ on the same VM, use the
    - Installs the `educates` CLI on the VM
    - Creates a Kind cluster with `educates local cluster create` and deploys
      Educates on it, from an `EducatesConfig`
-   - Issues a wildcard certificate from Let's Encrypt, by ACME DNS01 on Cloud
-     DNS, with cert-manager signed in as the VM's service account through the
-     GCE metadata server
+   - Issues a wildcard certificate from Let's Encrypt, or another ACME
+     provider such as ZeroSSL, by ACME DNS01 on Cloud DNS, with cert-manager
+     signed in as the VM's service account through the GCE metadata server
    - Saves a kubeconfig for the cluster locally
 
 See the [platform module's README](../../platform/educates-local/README.md)
@@ -82,7 +82,7 @@ zone               = "us-central1-a"    # Default: first zone of the region
 machine_type       = "e2-standard-4"    # Default
 disk_size_gb       = 100                # Default
 deploy_educates    = true               # Default
-educates_version   = "4.0.0-alpha.15"   # Default, 4.0.0-alpha.15 or later
+educates_version   = "4.0.0-alpha.16"   # Default, 4.0.0-alpha.15 or later
 kubernetes_version = "1.35"             # Default: the educates CLI's default
 acme_server        = "https://acme-staging-v02.api.letsencrypt.org/directory"
 create_kubeconfig  = true               # Default
@@ -93,6 +93,30 @@ Let's Encrypt production issues at most five certificates for the same set of
 names in seven days. For repeated create and destroy cycles of one
 deployment, set `acme_server` to Let's Encrypt staging, as above, whose
 certificates browsers don't trust.
+
+### Certificates from ZeroSSL
+
+To issue the wildcard certificate from ZeroSSL, set its ACME directory and
+the key ID of your external account binding (EAB) credentials, which need
+Educates 4.0.0-alpha.16 or later:
+
+```hcl
+acme_server     = "https://acme.zerossl.com/v2/DV90"
+acme_eab_key_id = "my-key-id"
+```
+
+Give the HMAC key of the credentials in the environment, to keep it out of
+`main.tfvars`:
+
+```
+export TF_VAR_acme_eab_hmac_key="<hmac-key>"
+```
+
+The same variables serve any other ACME provider that requires external
+account binding. See the
+[platform module's README](../../platform/educates-local/README.md#another-acme-provider)
+for the encoding of the key and for what to check when the provider refuses
+it.
 
 ## How to run
 
@@ -161,6 +185,8 @@ terraform destroy -var-file main.tfvars
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| <a name="input_acme_eab_hmac_key"></a> [acme\_eab\_hmac\_key](#input\_acme\_eab\_hmac\_key) | HMAC key of the external account binding credentials, encoded as base64url without padding | `string` | `""` | no |
+| <a name="input_acme_eab_key_id"></a> [acme\_eab\_key\_id](#input\_acme\_eab\_key\_id) | Key ID of the external account binding credentials an ACME provider such as ZeroSSL requires | `string` | `""` | no |
 | <a name="input_acme_email"></a> [acme\_email](#input\_acme\_email) | Email address registered with the ACME server | `string` | n/a | yes |
 | <a name="input_acme_server"></a> [acme\_server](#input\_acme\_server) | ACME directory URL. Empty means Let's Encrypt production | `string` | `""` | no |
 | <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | Name used for resources and DNS records | `string` | n/a | yes |
@@ -168,7 +194,7 @@ terraform destroy -var-file main.tfvars
 | <a name="input_deploy_educates"></a> [deploy\_educates](#input\_deploy\_educates) | Whether to deploy/install Educates platform onto the VM | `bool` | `true` | no |
 | <a name="input_disk_size_gb"></a> [disk\_size\_gb](#input\_disk\_size\_gb) | Boot disk size in GB | `number` | `100` | no |
 | <a name="input_dns_zone_name"></a> [dns\_zone\_name](#input\_dns\_zone\_name) | Name of an existing Cloud DNS managed zone | `string` | n/a | yes |
-| <a name="input_educates_version"></a> [educates\_version](#input\_educates\_version) | Educates version to use, 4.0.0-alpha.15 or later | `string` | `"4.0.0-alpha.15"` | no |
+| <a name="input_educates_version"></a> [educates\_version](#input\_educates\_version) | Educates version to use, 4.0.0-alpha.15 or later | `string` | `"4.0.0-alpha.16"` | no |
 | <a name="input_kubeconfig_file"></a> [kubeconfig\_file](#input\_kubeconfig\_file) | Local path to write the kubeconfig | `string` | `""` | no |
 | <a name="input_kubernetes_version"></a> [kubernetes\_version](#input\_kubernetes\_version) | Kubernetes version of the Kind cluster | `string` | `""` | no |
 | <a name="input_machine_type"></a> [machine\_type](#input\_machine\_type) | GCE machine type for the compute instance | `string` | `"e2-standard-4"` | no |

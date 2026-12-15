@@ -52,7 +52,7 @@ variable "deploy_educates" {
 variable "educates_version" {
   description = "Educates version to use, 4.0.0-alpha.15 or later"
   type        = string
-  default     = "4.0.0-alpha.15"
+  default     = "4.0.0-alpha.16"
 }
 
 variable "kubernetes_version" {
@@ -70,6 +70,19 @@ variable "acme_server" {
   description = "ACME directory URL. Empty means Let's Encrypt production; use https://acme-staging-v02.api.letsencrypt.org/directory for repeated test runs"
   type        = string
   default     = ""
+}
+
+variable "acme_eab_key_id" {
+  description = "Key ID of the external account binding credentials an ACME provider such as ZeroSSL requires. Needs acme_server, acme_eab_hmac_key and Educates 4.0.0-alpha.16 or later"
+  type        = string
+  default     = ""
+}
+
+variable "acme_eab_hmac_key" {
+  description = "HMAC key of the external account binding credentials, encoded as base64url without padding"
+  type        = string
+  default     = ""
+  sensitive   = true
 }
 
 variable "TLD" {

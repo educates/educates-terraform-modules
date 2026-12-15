@@ -5,4 +5,4 @@ dns_zone_name    = "{{cloud_dns_zone_name}}"
 TLD              = "{{educates_ingress_domain}}"
 acme_email       = "{{acme_email}}"
 deploy_educates  = true
-educates_version = "4.0.0-alpha.15"
+educates_version = "4.0.0-alpha.16"

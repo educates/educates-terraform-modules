@@ -32,8 +32,10 @@ module "educates_local" {
   gcp_project           = var.project_id
   dns_zone_name         = var.dns_zone_name
 
-  acme_email  = var.acme_email
-  acme_server = var.acme_server
+  acme_email        = var.acme_email
+  acme_server       = var.acme_server
+  acme_eab_key_id   = var.acme_eab_key_id
+  acme_eab_hmac_key = var.acme_eab_hmac_key
 
   create_kubeconfig = var.create_kubeconfig
   kubeconfig_file   = var.kubeconfig_file

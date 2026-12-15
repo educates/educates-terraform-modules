@@ -1,7 +1,7 @@
 variable "educates_version" {
   description = "Version of the educates CLI to install, 4.0.0-alpha.15 or later"
   type        = string
-  default     = "4.0.0-alpha.15"
+  default     = "4.0.0-alpha.16"
 
   validation {
     condition = (
@@ -62,6 +62,24 @@ variable "acme_server" {
   description = "ACME directory URL. Empty means Let's Encrypt production; use https://acme-staging-v02.api.letsencrypt.org/directory for repeated test runs"
   type        = string
   default     = ""
+}
+
+variable "acme_eab_key_id" {
+  description = "Key ID of the external account binding credentials an ACME provider such as ZeroSSL requires. Needs acme_server, acme_eab_hmac_key and Educates 4.0.0-alpha.16 or later"
+  type        = string
+  default     = ""
+}
+
+variable "acme_eab_hmac_key" {
+  description = "HMAC key of the external account binding credentials, encoded as base64url without padding"
+  type        = string
+  default     = ""
+  sensitive   = true
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_-]*$", var.acme_eab_hmac_key))
+    error_message = "acme_eab_hmac_key must be base64url without padding: in standard base64, replace each + with - and each / with _, and remove any = at the end."
+  }
 }
 
 variable "kubernetes_version" {
