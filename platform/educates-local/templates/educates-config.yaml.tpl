@@ -28,6 +28,14 @@ educatesClusterConfig:
 %{ if acme_server != "" ~}
           server: ${acme_server}
 %{ endif ~}
+%{ if acme_eab_key_id != "" ~}
+          externalAccountBinding:
+            keyID: ${jsonencode(acme_eab_key_id)}
+            # The install script creates this Secret in the operator
+            # namespace.
+            keySecretRef:
+              name: acme-eab
+%{ endif ~}
           solvers:
             dns01:
               provider: CloudDNS

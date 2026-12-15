@@ -92,12 +92,18 @@ Optional:
 -   `TLD` is the top-level domain for DNS records (e.g. `google.educates.dev`).
     The wildcard domain will be `<cluster_name>.<TLD>`.
 
--   `acme_email` is the email address registered with Let's Encrypt, which
-    issues the wildcard certificate. Only `local-educates-on-gce` takes it.
+-   `acme_email` is the email address registered with the ACME provider that
+    issues the wildcard certificate, Let's Encrypt by default. Only
+    `local-educates-on-gce` takes it.
 
--   `educates_version` defaults to `4.0.0-alpha.15`, the earliest version
-    `local-educates-on-gce` supports. `local-educates-v3-on-gce` takes a 3.x
-    release from 3.3.3, and defaults to `3.8.0`.
+-   `acme_server`, `acme_eab_key_id` and `acme_eab_hmac_key` (optional) issue
+    the wildcard certificate from another ACME provider, such as ZeroSSL. Only
+    `local-educates-on-gce` takes them, and the last two need Educates
+    4.0.0-alpha.16 or later.
+
+-   `educates_version` defaults to `4.0.0-alpha.16` in `local-educates-on-gce`,
+    which supports `4.0.0-alpha.15` or later. `local-educates-v3-on-gce` takes
+    a 3.x release from 3.3.3, and defaults to `3.8.0`.
 
 The VM is provisioned with a GCP service account that has `roles/dns.admin`.
 cert-manager inside the Kind cluster, and external-dns with Educates 3, sign in

@@ -3,6 +3,8 @@ locals {
   # arguments would hide its output, the install log included.
   staging_dir = "/home/${nonsensitive(var.ssh_connection.user)}/educates"
 
+  acme_eab_enabled = var.acme_eab_key_id != ""
+
   educates_config_yaml = templatefile("${path.module}/templates/educates-config.yaml.tpl", {
     wildcard_domain       = var.wildcard_domain
     gcp_project           = var.gcp_project
@@ -10,6 +12,7 @@ locals {
     service_account_email = var.service_account_email
     acme_email            = var.acme_email
     acme_server           = var.acme_server
+    acme_eab_key_id       = var.acme_eab_key_id
   })
 
   router_yaml = templatefile("${path.module}/templates/router.yaml.tpl", {
@@ -24,6 +27,7 @@ locals {
     educates_version   = var.educates_version
     kubernetes_version = var.kubernetes_version
     deploy_timeout     = var.deploy_timeout
+    acme_eab_enabled   = local.acme_eab_enabled
   })
 
   kubeconfig_file = var.kubeconfig_file != "" ? var.kubeconfig_file : "${path.root}/${var.cluster_name}-kubeconfig"
@@ -54,12 +58,29 @@ resource "null_resource" "wait_for_startup" {
 resource "null_resource" "install_educates" {
   triggers = {
     educates_version = var.educates_version
-    files_hash = sha256(join("\n", [
+    files_hash = sha256(join("\n", concat([
       local.educates_config_yaml,
       local.router_yaml,
       local.mirrors_yaml,
       local.install_script,
-    ]))
+    ], local.acme_eab_enabled ? [nonsensitive(sha256(var.acme_eab_hmac_key))] : [])))
+  }
+
+  lifecycle {
+    precondition {
+      condition     = local.acme_eab_enabled == (var.acme_eab_hmac_key != "")
+      error_message = "acme_eab_key_id and acme_eab_hmac_key must be set together."
+    }
+
+    precondition {
+      condition     = !local.acme_eab_enabled || var.acme_server != ""
+      error_message = "acme_server must be set with acme_eab_key_id: the credentials belong to the ACME provider that issued them, and an empty acme_server means Let's Encrypt."
+    }
+
+    precondition {
+      condition     = !local.acme_eab_enabled || var.educates_version != "4.0.0-alpha.15"
+      error_message = "acme_eab_key_id needs educates_version 4.0.0-alpha.16 or later."
+    }
   }
 
   connection {
@@ -71,7 +92,7 @@ resource "null_resource" "install_educates" {
   }
 
   provisioner "remote-exec" {
-    inline = ["mkdir -p ${local.staging_dir}"]
+    inline = ["mkdir -p ${local.staging_dir} && chmod 700 ${local.staging_dir}"]
   }
 
   provisioner "file" {
@@ -87,6 +108,13 @@ resource "null_resource" "install_educates" {
   provisioner "file" {
     content     = local.mirrors_yaml
     destination = "${local.staging_dir}/mirrors.yaml"
+  }
+
+  # Empty without external account binding, which also clears the key of an
+  # earlier apply.
+  provisioner "file" {
+    content     = var.acme_eab_hmac_key
+    destination = "${local.staging_dir}/acme-eab-hmac-key"
   }
 
   provisioner "file" {

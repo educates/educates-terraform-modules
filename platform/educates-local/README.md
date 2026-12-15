@@ -12,14 +12,16 @@ Educates on it. For Educates 3, use the
 
 1. **Waits for VM readiness.** It polls over SSH until the VM's startup
    script has installed Docker.
-2. **Uploads the configuration.** It writes four files to `~/educates` on the
-   VM: the cluster configuration, the router address, the registry mirrors
-   and the install script.
+2. **Uploads the configuration.** It writes five files to `~/educates` on the
+   VM, which only the SSH user can read: the cluster configuration, the router
+   address, the registry mirrors, the HMAC key of the ACME external account
+   binding, empty when there is none, and the install script.
 3. **Runs the install script.** The script installs the `educates` CLI,
    copies the three configuration files into the CLI data home
    (`~/.local/share/educates`), creates the Kind cluster with
    `educates local cluster create --cluster-only`, checks that pods reach the
-   GCE metadata server and deploys Educates with
+   GCE metadata server, creates the Secret holding the HMAC key when there is
+   one, and deploys Educates with
    `educates admin platform deploy --local-config`. Its output is kept in
    `~/educates/install.log` on the VM.
 4. **Fetches a kubeconfig.** It saves a kubeconfig for the cluster locally,
@@ -41,8 +43,9 @@ It declares:
 
 * **Ingress.** The bundled Contour, with Envoy as a `ClusterIP` service bound
   to ports 80 and 443 of the Kind node, behind the router.
-* **Certificates.** A wildcard certificate from Let's Encrypt, by ACME DNS01
-  on Cloud DNS. cert-manager signs in to Cloud DNS as the VM's service
+* **Certificates.** A wildcard certificate from Let's Encrypt, or from
+  [another ACME provider](#another-acme-provider), by ACME DNS01 on Cloud DNS.
+  cert-manager signs in to Cloud DNS as the VM's service
   account, through the GCE metadata server. The operator requires
   `workloadIdentityServiceAccount`, which on Kind is only an annotation that
   nothing reads, so it is set to the VM's service account.
@@ -69,6 +72,34 @@ hit the limit. For test runs, set `acme_server` to
 `https://acme-staging-v02.api.letsencrypt.org/directory`, whose certificates
 browsers don't trust.
 
+## Another ACME provider
+
+To issue the wildcard certificate from another ACME provider, set
+`acme_server` to the URL of its ACME directory. Some providers, such as
+ZeroSSL, also require external account binding credentials, a key ID and an
+HMAC key they issue to you. Set them in `acme_eab_key_id` and
+`acme_eab_hmac_key`, which need Educates 4.0.0-alpha.16 or later:
+
+```hcl
+acme_server       = "https://acme.zerossl.com/v2/DV90"
+acme_eab_key_id   = "<key-id>"
+acme_eab_hmac_key = "<hmac-key>"
+```
+
+The HMAC key must be encoded as base64url without padding. The install script
+stores it in the Secret `acme-eab` of the operator namespace,
+`educates-installer`, which the cluster configuration names. The Terraform
+state holds only a hash that covers the key, but a plan saved with
+`terraform plan -out` holds the key itself.
+
+Every cluster registers an ACME account of its own, so the provider must let
+you use the same credentials again when the cluster is created again. ZeroSSL
+does, while Google's public CA accepts a key for one account only.
+
+When the provider refuses the credentials, the deploy waits until
+`deploy_timeout` and fails. The `CertificatesReady` condition of the
+`EducatesClusterConfig` then gives the error cert-manager reports.
+
 ## Configuration
 
 This module is typically used through the `root-modules/local-educates-on-gce`
@@ -93,13 +124,15 @@ root module, not standalone.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| <a name="input_acme_eab_hmac_key"></a> [acme\_eab\_hmac\_key](#input\_acme\_eab\_hmac\_key) | HMAC key of the external account binding credentials, encoded as base64url without padding | `string` | `""` | no |
+| <a name="input_acme_eab_key_id"></a> [acme\_eab\_key\_id](#input\_acme\_eab\_key\_id) | Key ID of the external account binding credentials an ACME provider such as ZeroSSL requires | `string` | `""` | no |
 | <a name="input_acme_email"></a> [acme\_email](#input\_acme\_email) | Email address registered with the ACME server | `string` | n/a | yes |
 | <a name="input_acme_server"></a> [acme\_server](#input\_acme\_server) | ACME directory URL. Empty means Let's Encrypt production | `string` | `""` | no |
 | <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | Name of the deployment, used for the default kubeconfig file name | `string` | n/a | yes |
 | <a name="input_create_kubeconfig"></a> [create\_kubeconfig](#input\_create\_kubeconfig) | Whether to fetch and save a kubeconfig for the cluster locally | `bool` | `true` | no |
 | <a name="input_deploy_timeout"></a> [deploy\_timeout](#input\_deploy\_timeout) | How long the deploy waits for each platform resource to be ready | `string` | `"15m"` | no |
 | <a name="input_dns_zone_name"></a> [dns\_zone\_name](#input\_dns\_zone\_name) | Name of the Cloud DNS managed zone holding the ingress domain | `string` | `""` | no |
-| <a name="input_educates_version"></a> [educates\_version](#input\_educates\_version) | Version of the educates CLI to install, 4.0.0-alpha.15 or later | `string` | `"4.0.0-alpha.15"` | no |
+| <a name="input_educates_version"></a> [educates\_version](#input\_educates\_version) | Version of the educates CLI to install, 4.0.0-alpha.15 or later | `string` | `"4.0.0-alpha.16"` | no |
 | <a name="input_gcp_project"></a> [gcp\_project](#input\_gcp\_project) | GCP project ID holding the Cloud DNS zone | `string` | n/a | yes |
 | <a name="input_kubeconfig_file"></a> [kubeconfig\_file](#input\_kubeconfig\_file) | Local path to write the kubeconfig | `string` | `""` | no |
 | <a name="input_kubernetes_version"></a> [kubernetes\_version](#input\_kubernetes\_version) | Kubernetes version of the Kind cluster. Empty means the CLI's default | `string` | `""` | no |
