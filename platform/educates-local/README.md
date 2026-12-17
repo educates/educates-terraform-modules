@@ -26,7 +26,9 @@ Educates on it. For Educates 3, use the
    `~/educates/install.log` on the VM.
 4. **Fetches a kubeconfig.** It saves a kubeconfig for the cluster locally,
    which reaches the API server through the router on port 6443 of the VM's
-   external IP address.
+   external IP address. Its cluster, user and context are named after
+   `cluster_name`; on the VM the context stays `kind-educates`, the name the
+   CLI gives it.
 
 A change to any uploaded file deletes the cluster and creates it again.
 
@@ -128,7 +130,7 @@ root module, not standalone.
 | <a name="input_acme_eab_key_id"></a> [acme\_eab\_key\_id](#input\_acme\_eab\_key\_id) | Key ID of the external account binding credentials an ACME provider such as ZeroSSL requires | `string` | `""` | no |
 | <a name="input_acme_email"></a> [acme\_email](#input\_acme\_email) | Email address registered with the ACME server | `string` | n/a | yes |
 | <a name="input_acme_server"></a> [acme\_server](#input\_acme\_server) | ACME directory URL. Empty means Let's Encrypt production | `string` | `""` | no |
-| <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | Name of the deployment, used for the default kubeconfig file name | `string` | n/a | yes |
+| <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | Name of the deployment, used for the default kubeconfig file name and for the kubeconfig's cluster, user and context | `string` | n/a | yes |
 | <a name="input_create_kubeconfig"></a> [create\_kubeconfig](#input\_create\_kubeconfig) | Whether to fetch and save a kubeconfig for the cluster locally | `bool` | `true` | no |
 | <a name="input_deploy_timeout"></a> [deploy\_timeout](#input\_deploy\_timeout) | How long the deploy waits for each platform resource to be ready | `string` | `"15m"` | no |
 | <a name="input_dns_zone_name"></a> [dns\_zone\_name](#input\_dns\_zone\_name) | Name of the Cloud DNS managed zone holding the ingress domain | `string` | `""` | no |

@@ -100,7 +100,8 @@ kubectl --kubeconfig $(terraform output -raw kubeconfig_file) get nodes
 ```
 
 The kubeconfig reaches the Kind API server on `api_server_port` of the VM's
-external IP address, with TLS verification turned off.
+external IP address, with TLS verification turned off. Its context is named
+after `cluster_name`.
 
 ### Connect via SSH
 
