@@ -59,11 +59,13 @@ resource "google_compute_instance" "this" {
     systemctl enable docker && systemctl start docker
     usermod -aG docker ${var.ssh_user}
 
-    # Increase inotify limits to prevent "too many open files" errors when tailing logs.
+    # Raise the inotify limits, which every container on the VM shares: Kubernetes
+    # nested in workshop pods takes 50 to 100 instances per cluster, and fails with
+    # "too many open files" once they run out. The values are Docker Desktop's.
     # The startup script runs at every boot, so the file is written, not appended to.
     cat > /etc/sysctl.d/90-educates-inotify.conf << 'SYSCTL'
-fs.inotify.max_user_watches=524288
-fs.inotify.max_user_instances=512
+fs.inotify.max_user_watches=1048576
+fs.inotify.max_user_instances=8192
 SYSCTL
     sysctl --system
 
