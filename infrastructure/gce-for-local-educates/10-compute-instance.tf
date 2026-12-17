@@ -36,6 +36,13 @@ resource "google_compute_instance" "this" {
 
   tags = ["${var.cluster_name}-educates"]
 
+  lifecycle {
+    precondition {
+      condition     = contains(data.google_compute_zones.this.names, local.zone)
+      error_message = "zone must be in region, where the VM's subnet and IP address are: ${local.zone} isn't one of the zones of ${var.region}, ${join(", ", data.google_compute_zones.this.names)}."
+    }
+  }
+
   boot_disk {
     initialize_params {
       # The family and not its latest image, so that a newer image doesn't

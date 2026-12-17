@@ -13,7 +13,7 @@ variable "region" {
 }
 
 variable "zone" {
-  description = "GCP zone for the compute instance. Defaults to first zone in the region"
+  description = "GCP zone for the compute instance, one of the zones of region. Defaults to the first of them"
   type        = string
   default     = ""
 }

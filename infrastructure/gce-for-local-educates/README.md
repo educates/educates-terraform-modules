@@ -46,7 +46,7 @@ there.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `zone` | first zone of the region | GCP zone for the instance |
+| `zone` | first zone of the region | GCP zone for the instance, which must be in `region` |
 | `machine_type` | `"e2-standard-4"` | GCE machine type, x86 or [Arm](#arm-machine-types) |
 | `disk_size_gb` | `100` | Boot disk size in GB |
 | `disk_type` | `"pd-balanced"`, or `"hyperdisk-balanced"` for machine series that take Hyperdisk only, such as N4 and C4A | Boot disk type |
@@ -68,6 +68,26 @@ gcloud compute machine-types list --filter="name=c4a-standard-4"
 
 Educates runs on both architectures, but a workshop only starts on Arm when
 the images it uses are built for `arm64`.
+
+### When a zone has no capacity
+
+A zone can offer a machine type and still have none free. The apply then fails
+to create the VM, with an error such as:
+
+```
+The zone 'projects/my-gcp-project/zones/us-central1-a' does not have enough
+resources available to fulfill the request.
+```
+
+Google Cloud has no way to check this beforehand for a standard VM. Set `zone`
+to another zone of the region in `main.tfvars` and apply again: only the VM
+belongs to a zone, so the network, the IP address and the DNS record stay. Keep
+the zone in the file, since a later apply without it goes back to the first
+zone of the region and replaces the VM.
+
+When every zone of the region is full, try a smaller machine type, another
+machine series or a later time. Another region also works, with a `zone` in
+it, but replaces the subnet and the IP address.
 
 ## How to run
 
@@ -137,7 +157,7 @@ terraform destroy -var-file main.tfvars
 | <a name="input_ssh_user"></a> [ssh\_user](#input\_ssh\_user) | SSH username for the compute instance | `string` | `"educates"` | no |
 | <a name="input_api_server_port"></a> [api\_server\_port](#input\_api\_server\_port) | Port the Kind API server is reached on from outside the VM, opened in the firewall | `number` | `6443` | no |
 | <a name="input_TLD"></a> [TLD](#input\_TLD) | Top-level domain for DNS records (e.g. educates.example.com) | `string` | n/a | yes |
-| <a name="input_zone"></a> [zone](#input\_zone) | GCP zone for the compute instance. Defaults to first zone in the region | `string` | `""` | no |
+| <a name="input_zone"></a> [zone](#input\_zone) | GCP zone for the compute instance, one of the zones of region. Defaults to the first of them | `string` | `""` | no |
 
 ## Outputs
 
