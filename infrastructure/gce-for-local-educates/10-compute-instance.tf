@@ -5,6 +5,15 @@ data "google_compute_zones" "this" {
 
 locals {
   zone = var.zone != "" ? var.zone : data.google_compute_zones.this.names[0]
+
+  # The general-purpose Arm series. Others need image_family set.
+  architecture = contains(["t2a", "c4a", "n4a"], split("-", var.machine_type)[0]) ? "arm64" : "amd64"
+  image_family = coalesce(var.image_family, "ubuntu-2604-lts-${local.architecture}")
+
+  # From the fourth generation on, such as N4 and C4A, machine series take
+  # Hyperdisk only, and the generations before it Persistent Disk.
+  hyperdisk_only = try(tonumber(regex("^[a-z]([0-9]+)", var.machine_type)[0]) >= 4, false)
+  disk_type      = coalesce(var.disk_type, local.hyperdisk_only ? "hyperdisk-balanced" : "pd-balanced")
 }
 
 resource "google_compute_address" "this" {
@@ -31,9 +40,9 @@ resource "google_compute_instance" "this" {
     initialize_params {
       # The family and not its latest image, so that a newer image doesn't
       # replace an existing VM. A new VM starts from the latest one.
-      image = "projects/${var.image_project}/global/images/family/${var.image_family}"
+      image = "projects/${var.image_project}/global/images/family/${local.image_family}"
       size  = var.disk_size_gb
-      type  = var.disk_type
+      type  = local.disk_type
     }
   }
 
@@ -66,8 +75,11 @@ fs.inotify.max_user_instances=8192
 SYSCTL
     sysctl --system
 
+    # amd64 or arm64, as the releases below name it too
+    ARCH=$(dpkg --print-architecture)
+
     # Install kubectl
-    curl -fsSL https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl -o /usr/local/bin/kubectl
+    curl -fsSL https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/$ARCH/kubectl -o /usr/local/bin/kubectl
     chmod +x /usr/local/bin/kubectl
     # Add k alias
     cat > /home/${var.ssh_user}/.bash_aliases << 'ALIASES'
@@ -76,7 +88,7 @@ ALIASES
 
     # Install k9s
     K9S_VERSION=$(curl -fsSL https://api.github.com/repos/derailed/k9s/releases/latest | jq -r '.tag_name')
-    curl -fsSL https://github.com/derailed/k9s/releases/download/$${K9S_VERSION}/k9s_Linux_amd64.tar.gz | tar xz -C /usr/local/bin k9s
+    curl -fsSL https://github.com/derailed/k9s/releases/download/$${K9S_VERSION}/k9s_Linux_$ARCH.tar.gz | tar xz -C /usr/local/bin k9s
 
     # Auto-switch to educates user on login (for GCP web terminal and other users)
     cat > /etc/profile.d/switch-to-educates.sh << 'PROFILE'

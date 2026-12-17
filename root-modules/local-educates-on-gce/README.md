@@ -79,7 +79,7 @@ Educates is served at `*.my-educates.educates.example.com`.
 
 ```hcl
 zone               = "us-central1-a"    # Default: first zone of the region
-machine_type       = "e2-standard-4"    # Default
+machine_type       = "e2-standard-4"    # Default, x86 or Arm
 disk_size_gb       = 100                # Default
 deploy_educates    = true               # Default
 educates_version   = "4.0.0-alpha.16"   # Default, 4.0.0-alpha.15 or later

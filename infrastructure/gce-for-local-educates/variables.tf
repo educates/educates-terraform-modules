@@ -36,15 +36,15 @@ variable "disk_size_gb" {
 }
 
 variable "disk_type" {
-  description = "Boot disk type"
+  description = "Boot disk type. Defaults to hyperdisk-balanced for machine series that take Hyperdisk only, such as N4 and C4A, and to pd-balanced for others"
   type        = string
-  default     = "pd-balanced"
+  default     = null
 }
 
 variable "image_family" {
-  description = "OS image family for the compute instance"
+  description = "OS image family for the compute instance, of the same architecture as machine_type. Defaults to Ubuntu 26.04 for that architecture"
   type        = string
-  default     = "ubuntu-2604-lts-amd64"
+  default     = null
 }
 
 variable "image_project" {
