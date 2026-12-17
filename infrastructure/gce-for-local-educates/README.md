@@ -104,7 +104,6 @@ terraform destroy -var-file main.tfvars
 | [google_service_account.vm](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/service_account) | resource |
 | [null_resource.ghostty_terminfo](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
 | [tls_private_key.ssh](https://registry.terraform.io/providers/hashicorp/tls/4.1.0/docs/resources/private_key) | resource |
-| [google_compute_image.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/data-sources/compute_image) | data source |
 | [google_compute_zones.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/data-sources/compute_zones) | data source |
 | [google_dns_managed_zone.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/data-sources/dns_managed_zone) | data source |
 

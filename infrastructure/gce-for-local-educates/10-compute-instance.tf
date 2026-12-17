@@ -19,11 +19,6 @@ resource "tls_private_key" "ssh" {
   rsa_bits  = 4096
 }
 
-data "google_compute_image" "this" {
-  family  = var.image_family
-  project = var.image_project
-}
-
 resource "google_compute_instance" "this" {
   name         = "${var.cluster_name}-vm"
   project      = var.project_id
@@ -34,7 +29,9 @@ resource "google_compute_instance" "this" {
 
   boot_disk {
     initialize_params {
-      image = data.google_compute_image.this.self_link
+      # The family and not its latest image, so that a newer image doesn't
+      # replace an existing VM. A new VM starts from the latest one.
+      image = "projects/${var.image_project}/global/images/family/${var.image_family}"
       size  = var.disk_size_gb
       type  = var.disk_type
     }
