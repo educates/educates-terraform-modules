@@ -122,7 +122,7 @@ terraform destroy -var-file main.tfvars
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_google"></a> [google](#requirement\_google) | 6.47.0 |
+| <a name="requirement_google"></a> [google](#requirement\_google) | 8.12.0 |
 | <a name="requirement_local"></a> [local](#requirement\_local) | ~> 2.5 |
 | <a name="requirement_null"></a> [null](#requirement\_null) | ~> 3.2 |
 | <a name="requirement_tls"></a> [tls](#requirement\_tls) | 4.1.0 |

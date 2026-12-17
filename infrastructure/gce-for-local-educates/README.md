@@ -83,7 +83,7 @@ terraform destroy -var-file main.tfvars
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_google"></a> [google](#requirement\_google) | 6.47.0 |
+| <a name="requirement_google"></a> [google](#requirement\_google) | >= 6.47.0, < 9.0.0 |
 | <a name="requirement_null"></a> [null](#requirement\_null) | ~> 3.2 |
 | <a name="requirement_tls"></a> [tls](#requirement\_tls) | 4.1.0 |
 
@@ -91,21 +91,21 @@ terraform destroy -var-file main.tfvars
 
 | Name | Type |
 |------|------|
-| [google_compute_address.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_address) | resource |
-| [google_compute_firewall.allow_api_server](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_firewall) | resource |
-| [google_compute_firewall.allow_http](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_firewall) | resource |
-| [google_compute_firewall.allow_https](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_firewall) | resource |
-| [google_compute_firewall.allow_ssh](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_firewall) | resource |
-| [google_compute_instance.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_instance) | resource |
-| [google_compute_network.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_network) | resource |
-| [google_compute_subnetwork.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/compute_subnetwork) | resource |
-| [google_dns_record_set.wildcard](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/dns_record_set) | resource |
-| [google_project_iam_member.vm_dns_admin](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/project_iam_member) | resource |
-| [google_service_account.vm](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/resources/service_account) | resource |
+| [google_compute_address.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_address) | resource |
+| [google_compute_firewall.allow_api_server](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_firewall) | resource |
+| [google_compute_firewall.allow_http](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_firewall) | resource |
+| [google_compute_firewall.allow_https](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_firewall) | resource |
+| [google_compute_firewall.allow_ssh](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_firewall) | resource |
+| [google_compute_instance.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_instance) | resource |
+| [google_compute_network.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_network) | resource |
+| [google_compute_subnetwork.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_subnetwork) | resource |
+| [google_dns_record_set.wildcard](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dns_record_set) | resource |
+| [google_project_iam_member.vm_dns_admin](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/project_iam_member) | resource |
+| [google_service_account.vm](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/service_account) | resource |
 | [null_resource.ghostty_terminfo](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
 | [tls_private_key.ssh](https://registry.terraform.io/providers/hashicorp/tls/4.1.0/docs/resources/private_key) | resource |
-| [google_compute_zones.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/data-sources/compute_zones) | data source |
-| [google_dns_managed_zone.this](https://registry.terraform.io/providers/hashicorp/google/6.47.0/docs/data-sources/dns_managed_zone) | data source |
+| [google_compute_zones.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/data-sources/compute_zones) | data source |
+| [google_dns_managed_zone.this](https://registry.terraform.io/providers/hashicorp/google/latest/docs/data-sources/dns_managed_zone) | data source |
 
 ## Inputs
 
