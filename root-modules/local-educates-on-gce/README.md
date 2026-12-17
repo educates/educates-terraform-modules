@@ -79,7 +79,7 @@ Educates is served at `*.my-educates.educates.example.com`.
 
 ```hcl
 zone               = "us-central1-a"    # Default: first zone of the region
-machine_type       = "e2-standard-4"    # Default
+machine_type       = "e2-standard-4"    # Default, x86 or Arm
 disk_size_gb       = 100                # Default
 deploy_educates    = true               # Default
 educates_version   = "4.0.0-alpha.16"   # Default, 4.0.0-alpha.15 or later
@@ -170,7 +170,7 @@ terraform destroy -var-file main.tfvars
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_google"></a> [google](#requirement\_google) | 6.47.0 |
+| <a name="requirement_google"></a> [google](#requirement\_google) | 8.12.0 |
 | <a name="requirement_local"></a> [local](#requirement\_local) | ~> 2.5 |
 | <a name="requirement_null"></a> [null](#requirement\_null) | ~> 3.2 |
 | <a name="requirement_tls"></a> [tls](#requirement\_tls) | 4.1.0 |

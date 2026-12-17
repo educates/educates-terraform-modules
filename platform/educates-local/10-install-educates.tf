@@ -35,6 +35,10 @@ locals {
 
 # Step 1: Wait for the VM startup script to complete (Docker installed)
 resource "null_resource" "wait_for_startup" {
+  triggers = {
+    vm_instance_id = var.vm_instance_id
+  }
+
   connection {
     type        = "ssh"
     host        = var.ssh_connection.host
@@ -54,9 +58,10 @@ resource "null_resource" "wait_for_startup" {
 
 # Step 2: Install the educates CLI, create the Kind cluster and deploy
 # Educates. A change to any uploaded file deletes the cluster and creates
-# it again.
+# it again, and a VM that replaces another gets one of its own.
 resource "null_resource" "install_educates" {
   triggers = {
+    vm_instance_id   = var.vm_instance_id
     educates_version = var.educates_version
     files_hash = sha256(join("\n", concat([
       local.educates_config_yaml,

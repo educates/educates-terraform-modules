@@ -30,7 +30,8 @@ Kubernetes provider.
    CLI gives it.
 
 A new version or a change to the configuration deletes the cluster and
-creates it again.
+creates it again. When `vm_instance_id` is set, all the steps also run again on
+a VM that replaces another.
 
 ## The cluster configuration
 
@@ -84,6 +85,7 @@ This module is typically used through the
 | <a name="input_gcp_project"></a> [gcp\_project](#input\_gcp\_project) | GCP project ID | `string` | n/a | yes |
 | <a name="input_kubeconfig_file"></a> [kubeconfig\_file](#input\_kubeconfig\_file) | Local path to write the kubeconfig | `string` | `""` | no |
 | <a name="input_ssh_connection"></a> [ssh\_connection](#input\_ssh\_connection) | SSH connection details to the VM | <pre>object({<br/>    host        = string<br/>    user        = string<br/>    private_key = string<br/>  })</pre> | n/a | yes |
+| <a name="input_vm_instance_id"></a> [vm\_instance\_id](#input\_vm\_instance\_id) | ID GCE assigned to the VM, which changes when the VM is replaced. Every step then runs again, on the new VM | `string` | `null` | no |
 | <a name="input_wildcard_domain"></a> [wildcard\_domain](#input\_wildcard\_domain) | Wildcard domain for Educates ingress | `string` | n/a | yes |
 
 ## Outputs

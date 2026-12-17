@@ -13,7 +13,7 @@ variable "region" {
 }
 
 variable "zone" {
-  description = "GCP zone for the compute instance. Defaults to first zone in the region"
+  description = "GCP zone for the compute instance, one of the zones of region. Defaults to the first of them"
   type        = string
   default     = ""
 }
@@ -36,15 +36,15 @@ variable "disk_size_gb" {
 }
 
 variable "disk_type" {
-  description = "Boot disk type"
+  description = "Boot disk type. Defaults to hyperdisk-balanced for machine series that take Hyperdisk only, such as N4 and C4A, and to pd-balanced for others"
   type        = string
-  default     = "pd-balanced"
+  default     = null
 }
 
 variable "image_family" {
-  description = "OS image family for the compute instance"
+  description = "OS image family for the compute instance, of the same architecture as machine_type. Defaults to Ubuntu 26.04 for that architecture"
   type        = string
-  default     = "ubuntu-2204-lts"
+  default     = null
 }
 
 variable "image_project" {

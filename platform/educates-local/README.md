@@ -30,7 +30,9 @@ Educates on it. For Educates 3, use the
    `cluster_name`; on the VM the context stays `kind-educates`, the name the
    CLI gives it.
 
-A change to any uploaded file deletes the cluster and creates it again.
+A change to any uploaded file deletes the cluster and creates it again. When
+`vm_instance_id` is set, all the steps also run again on a VM that replaces
+another.
 
 ## The cluster configuration
 
@@ -142,6 +144,7 @@ root module, not standalone.
 | <a name="input_router_address"></a> [router\_address](#input\_router\_address) | The VM's internal IP address, on which the router publishes its ports | `string` | n/a | yes |
 | <a name="input_service_account_email"></a> [service\_account\_email](#input\_service\_account\_email) | Email of the VM's service account | `string` | n/a | yes |
 | <a name="input_ssh_connection"></a> [ssh\_connection](#input\_ssh\_connection) | SSH connection details to the VM | <pre>object({<br/>    host        = string<br/>    user        = string<br/>    private_key = string<br/>  })</pre> | n/a | yes |
+| <a name="input_vm_instance_id"></a> [vm\_instance\_id](#input\_vm\_instance\_id) | ID GCE assigned to the VM, which changes when the VM is replaced. Every step then runs again, on the new VM | `string` | `null` | no |
 | <a name="input_wildcard_domain"></a> [wildcard\_domain](#input\_wildcard\_domain) | Ingress domain of Educates | `string` | n/a | yes |
 
 ## Outputs

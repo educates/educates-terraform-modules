@@ -20,6 +20,10 @@ locals {
 
 # Step 1: Wait for the VM startup script to complete (Docker installed)
 resource "null_resource" "wait_for_startup" {
+  triggers = {
+    vm_instance_id = var.vm_instance_id
+  }
+
   connection {
     type        = "ssh"
     host        = var.ssh_connection.host
@@ -39,9 +43,10 @@ resource "null_resource" "wait_for_startup" {
 
 # Step 2: Install the educates CLI, create the Kind cluster and deploy
 # Educates. A new version or configuration deletes the cluster and creates
-# it again.
+# it again, and a VM that replaces another gets one of its own.
 resource "null_resource" "install_educates" {
   triggers = {
+    vm_instance_id   = var.vm_instance_id
     educates_version = var.educates_version
     config_hash      = sha256(local.educates_config_yaml)
     script_hash      = sha256(local.install_script)
@@ -83,9 +88,9 @@ resource "null_resource" "fetch_kubeconfig" {
   count = var.create_kubeconfig ? 1 : 0
 
   triggers = {
-    educates_version = var.educates_version
-    cluster_name     = var.cluster_name
-    kubeconfig_file  = local.kubeconfig_file
+    install_id      = null_resource.install_educates.id
+    cluster_name    = var.cluster_name
+    kubeconfig_file = local.kubeconfig_file
   }
 
   provisioner "local-exec" {
@@ -112,6 +117,4 @@ resource "null_resource" "fetch_kubeconfig" {
     when    = destroy
     command = "rm -f '${self.triggers.kubeconfig_file}'"
   }
-
-  depends_on = [null_resource.install_educates]
 }

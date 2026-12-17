@@ -11,8 +11,9 @@ kube_context=kind-educates
 exec > >(tee "$staging_dir/install.log") 2>&1
 
 echo "==> Installing the educates CLI ${educates_version}"
+arch="$(dpkg --print-architecture)"
 curl -fsSL -o /tmp/educates \
-  "https://github.com/educates/educates-training-platform/releases/download/${educates_version}/educates-linux-amd64"
+  "https://github.com/educates/educates-training-platform/releases/download/${educates_version}/educates-linux-$arch"
 sudo install -m 0755 /tmp/educates /usr/local/bin/educates
 rm -f /tmp/educates
 educates completion bash | sudo tee /etc/bash_completion.d/educates >/dev/null

@@ -1,6 +1,11 @@
 # Install Ghostty terminfo so that SSH sessions from a Ghostty terminal do not
-# produce "xterm-ghostty: unknown terminal type" errors.
+# produce "xterm-ghostty: unknown terminal type" errors. A VM that replaces
+# another gets it too.
 resource "null_resource" "ghostty_terminfo" {
+  triggers = {
+    instance_id = google_compute_instance.this.instance_id
+  }
+
   connection {
     type        = "ssh"
     host        = google_compute_address.this.address
