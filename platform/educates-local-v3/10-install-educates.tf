@@ -76,12 +76,15 @@ resource "null_resource" "install_educates" {
   depends_on = [null_resource.wait_for_startup]
 }
 
-# Step 3: Fetch the Kind kubeconfig and save it locally with the external IP
+# Step 3: Fetch the Kind kubeconfig and save it locally with the external IP.
+# Its cluster, user and context are named after the deployment, instead of
+# the CLI's kind-educates, which is the same on every VM.
 resource "null_resource" "fetch_kubeconfig" {
   count = var.create_kubeconfig ? 1 : 0
 
   triggers = {
     educates_version = var.educates_version
+    cluster_name     = var.cluster_name
     kubeconfig_file  = local.kubeconfig_file
   }
 
@@ -96,6 +99,7 @@ resource "null_resource" "fetch_kubeconfig" {
         sed \
           -e 's|server: https://[^:/]*:|server: https://${var.ssh_connection.host}:|' \
           -e 's|certificate-authority-data:.*|insecure-skip-tls-verify: true|' \
+          -e 's|: kind-educates$|: ${var.cluster_name}|' \
         > '${local.kubeconfig_file}'
       rm -f "$TMPKEY"
     EOT

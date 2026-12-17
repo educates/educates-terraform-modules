@@ -25,7 +25,9 @@ Kubernetes provider.
    Its output is kept in `~/educates/install.log` on the VM.
 4. **Fetches a kubeconfig.** It saves a kubeconfig for the cluster locally,
    with the server rewritten to the VM's external IP address and TLS
-   verification turned off.
+   verification turned off. Its cluster, user and context are named after
+   `cluster_name`; on the VM the context stays `kind-educates`, the name the
+   CLI gives it.
 
 A new version or a change to the configuration deletes the cluster and
 creates it again.
@@ -75,7 +77,7 @@ This module is typically used through the
 |------|-------------|------|---------|:--------:|
 | <a name="input_api_server_address"></a> [api\_server\_address](#input\_api\_server\_address) | Address on which the Kind API server listens | `string` | `"0.0.0.0"` | no |
 | <a name="input_api_server_port"></a> [api\_server\_port](#input\_api\_server\_port) | Port of the Kind API server, which must match the GCE firewall rule | `number` | `6443` | no |
-| <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | Name for the Kind cluster | `string` | n/a | yes |
+| <a name="input_cluster_name"></a> [cluster\_name](#input\_cluster\_name) | Name of the deployment, used for the default kubeconfig file name and for the kubeconfig's cluster, user and context | `string` | n/a | yes |
 | <a name="input_create_kubeconfig"></a> [create\_kubeconfig](#input\_create\_kubeconfig) | Whether to fetch and save a kubeconfig for the cluster locally | `bool` | `true` | no |
 | <a name="input_dns_zone"></a> [dns\_zone](#input\_dns\_zone) | Cloud DNS zone domain, which external-dns is limited to | `string` | n/a | yes |
 | <a name="input_educates_version"></a> [educates\_version](#input\_educates\_version) | Version of the educates CLI to install, a 3.x release from 3.3.3 | `string` | `"3.8.0"` | no |

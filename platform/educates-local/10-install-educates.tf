@@ -132,13 +132,16 @@ resource "null_resource" "install_educates" {
 # Step 3: Fetch the Kind kubeconfig and save it locally. It reaches the
 # API server through the router, on port 6443 of the VM's external IP,
 # and names the control plane container as the TLS server name, which
-# the API server's certificate covers and the router routes by.
+# the API server's certificate covers and the router routes by. Its cluster,
+# user and context are named after the deployment, instead of the CLI's
+# kind-educates, which is the same on every VM.
 resource "null_resource" "fetch_kubeconfig" {
   count = var.create_kubeconfig ? 1 : 0
 
   triggers = {
     install_id      = null_resource.install_educates.id
     host            = var.ssh_connection.host
+    cluster_name    = var.cluster_name
     kubeconfig_file = local.kubeconfig_file
   }
 
@@ -156,7 +159,7 @@ resource "null_resource" "fetch_kubeconfig" {
          kubectl --kubeconfig "$f" config set-cluster kind-educates \
            --server=https://${var.ssh_connection.host}:6443 \
            --tls-server-name=educates-control-plane > /dev/null &&
-         cat "$f"; rc=$?; rm -f "$f"; exit $rc' \
+         sed "s|: kind-educates\$|: ${var.cluster_name}|" "$f"; rc=$?; rm -f "$f"; exit $rc' \
         > '${local.kubeconfig_file}'
       chmod 600 '${local.kubeconfig_file}'
     EOT

@@ -137,7 +137,8 @@ kubectl --kubeconfig $(terraform output -raw kubeconfig_file) get nodes
 
 The kubeconfig reaches the API server through the router on port 6443 of the
 VM's external IP address, with the TLS server name `educates-control-plane`,
-which the API server's certificate covers.
+which the API server's certificate covers. Its context is named after
+`cluster_name`.
 
 ### Connect via SSH
 

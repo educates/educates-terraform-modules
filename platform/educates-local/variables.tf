@@ -13,7 +13,7 @@ variable "educates_version" {
 }
 
 variable "cluster_name" {
-  description = "Name of the deployment, used for the default kubeconfig file name"
+  description = "Name of the deployment, used for the default kubeconfig file name and for the kubeconfig's cluster, user and context"
   type        = string
 }
 
