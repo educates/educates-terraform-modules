@@ -50,7 +50,7 @@ there.
 | `machine_type` | `"e2-standard-4"` | GCE machine type |
 | `disk_size_gb` | `100` | Boot disk size in GB |
 | `disk_type` | `"pd-balanced"` | Boot disk type |
-| `image_family` | `"ubuntu-2204-lts"` | OS image family |
+| `image_family` | `"ubuntu-2604-lts-amd64"` | OS image family |
 | `image_project` | `"ubuntu-os-cloud"` | OS image project |
 | `ssh_user` | `"educates"` | SSH username |
 | `api_server_port` | `6443` | Port the Kind API server is reached on, opened in the firewall. Educates 4's router always uses 6443 |
@@ -115,7 +115,7 @@ terraform destroy -var-file main.tfvars
 | <a name="input_disk_size_gb"></a> [disk\_size\_gb](#input\_disk\_size\_gb) | Boot disk size in GB | `number` | `100` | no |
 | <a name="input_disk_type"></a> [disk\_type](#input\_disk\_type) | Boot disk type | `string` | `"pd-balanced"` | no |
 | <a name="input_dns_zone_name"></a> [dns\_zone\_name](#input\_dns\_zone\_name) | Name of an existing Cloud DNS managed zone | `string` | n/a | yes |
-| <a name="input_image_family"></a> [image\_family](#input\_image\_family) | OS image family for the compute instance | `string` | `"ubuntu-2204-lts"` | no |
+| <a name="input_image_family"></a> [image\_family](#input\_image\_family) | OS image family for the compute instance | `string` | `"ubuntu-2604-lts-amd64"` | no |
 | <a name="input_image_project"></a> [image\_project](#input\_image\_project) | GCP project hosting the OS image | `string` | `"ubuntu-os-cloud"` | no |
 | <a name="input_machine_type"></a> [machine\_type](#input\_machine\_type) | GCE machine type for the compute instance | `string` | `"e2-standard-4"` | no |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | GCP project ID | `string` | n/a | yes |

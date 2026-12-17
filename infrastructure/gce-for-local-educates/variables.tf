@@ -44,7 +44,7 @@ variable "disk_type" {
 variable "image_family" {
   description = "OS image family for the compute instance"
   type        = string
-  default     = "ubuntu-2204-lts"
+  default     = "ubuntu-2604-lts-amd64"
 }
 
 variable "image_project" {
