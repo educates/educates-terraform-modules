@@ -27,6 +27,7 @@ module "educates_local" {
   wildcard_domain  = "${var.cluster_name}.${var.TLD}"
   # Data dependency through outputs ensures VM + IAM are ready
   ssh_connection = module.gce_for_local_educates.ssh_connection
+  vm_instance_id = module.gce_for_local_educates.gce.instance_id
   gcp_project    = var.project_id
   dns_zone       = var.TLD
 

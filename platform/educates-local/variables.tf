@@ -37,6 +37,12 @@ variable "router_address" {
   type        = string
 }
 
+variable "vm_instance_id" {
+  description = "ID GCE assigned to the VM, which changes when the VM is replaced. Every step then runs again, on the new VM"
+  type        = string
+  default     = null
+}
+
 variable "gcp_project" {
   description = "GCP project ID holding the Cloud DNS zone"
   type        = string

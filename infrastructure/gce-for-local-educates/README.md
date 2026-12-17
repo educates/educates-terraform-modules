@@ -130,5 +130,5 @@ terraform destroy -var-file main.tfvars
 
 | Name | Description |
 |------|-------------|
-| <a name="output_gce"></a> [gce](#output\_gce) | Instance name, zone, external and internal IP addresses and the VM's service account email |
+| <a name="output_gce"></a> [gce](#output\_gce) | Instance name and ID, zone, external and internal IP addresses and the VM's service account email |
 | <a name="output_ssh_connection"></a> [ssh\_connection](#output\_ssh\_connection) | SSH connection details for the VM (sensitive) |
